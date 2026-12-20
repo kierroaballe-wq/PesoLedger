@@ -9,7 +9,6 @@
   <meta name="apple-mobile-web-app-title" content="PesoLedger">
   <meta name="theme-color" content="#f1f5f9" id="metaThemeColor">
   <title>PesoLedger — Portfolio &amp; Debit/Credit Tracker</title>
-  <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'g'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%2306b6d4'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%232563eb'%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'64'%20height%3D'64'%20rx%3D'16'%20fill%3D'url(%23g)'%2F%3E%3Ctext%20x%3D'32'%20y%3D'45'%20font-family%3D'sans-serif'%20font-size%3D'38'%20font-weight%3D'800'%20text-anchor%3D'middle'%20fill%3D'%23ffffff'%3E%E2%82%B1%3C%2Ftext%3E%3C%2Fsvg%3E">
   <style>
     /* =====================================================================
@@ -920,6 +919,11 @@
       min-width: 105px;
       flex: 1;
     }
+    .filters-bar .input {
+      width: auto;
+      min-width: 150px;
+      flex: 1.4;
+    }
 
     .active-wallet-chip {
       display: inline-flex;
@@ -1086,14 +1090,15 @@
        8. FUNNEL (FBM 40/30/20/10 SPLIT CALCULATOR ONLY)
        ===================================================================== */
     .funnel-card {
-      flex: 1;
-      min-height: 0;
+      flex: 0 0 auto;
+      min-height: auto;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 12px;
       max-width: 680px;
       width: 100%;
+      align-self: flex-start;
     }
 
     .quick-pills {
@@ -1415,6 +1420,176 @@
       }
       .form-grid { gap: 6px; }
     }
+
+    /* Playful cartoon palette and bold, hand-drawn card treatment */
+    html[data-theme="light"] {
+      --bg: #fff4d7;
+      --sidebar: #fff9e8;
+      --card: #fffef9;
+      --surface: #fffef9;
+      --surface-2: #fff5dc;
+      --border: #45483c;
+      --text: #283331;
+      --muted: #63716a;
+      --accent: #f0783b;
+      --in: #2f9f6c;
+      --in-soft: #e0f4df;
+      --out: #dc5b4b;
+      --out-soft: #ffe4dc;
+      --accent-soft: #ffe3a1;
+      --wants: #edaa28;
+      --save: #8369c9;
+      --chart-grid: rgba(62, 74, 65, .16);
+    }
+    html[data-theme="dark"] {
+      --accent: #ff9c59;
+      --in: #73d8a1;
+      --in-soft: rgba(115, 216, 161, .17);
+      --out: #ff8275;
+      --out-soft: rgba(255, 130, 117, .16);
+      --accent-soft: rgba(255, 177, 94, .19);
+      --wants: #ffc34e;
+      --save: #b29af5;
+    }
+    html, body {
+      font-family: "Trebuchet MS", "Chalkboard SE", "Comic Sans MS", "Marker Felt", sans-serif;
+    }
+    .sidebar { border-right: 2px solid var(--text); }
+    .topbar { border-bottom: 2px solid var(--text); }
+    .card, .hero-card, .modal {
+      border: 2px solid var(--text);
+      border-radius: 16px;
+      box-shadow: 3px 4px 0 rgba(40, 51, 49, .17);
+    }
+    html[data-theme="light"] .hero-card {
+      background: linear-gradient(135deg, #ffe8a1 0%, #fff9df 100%);
+    }
+    .brand-icon, .mobile-logo {
+      background: #ffd65e;
+      color: #293331;
+      border: 2px solid var(--text);
+      border-radius: 12px;
+      box-shadow: 2px 3px 0 rgba(40, 51, 49, .18);
+    }
+    .btn, .pill-btn, .type-tab, .input, .select {
+      border-width: 2px;
+      border-color: var(--text);
+      border-radius: 11px;
+      box-shadow: 2px 2px 0 rgba(40, 51, 49, .13);
+    }
+    .btn-primary, .btn-sm.btn-primary {
+      background: var(--accent);
+      border-color: var(--text);
+      color: #26302d;
+      font-weight: 800;
+    }
+    .btn-primary:hover, .btn-sm.btn-primary:hover {
+      background: var(--accent);
+      border-color: var(--text);
+      filter: brightness(.96);
+    }
+    .btn-in {
+      border-color: var(--text);
+      color: #fff;
+    }
+    .nav-btn, .bnav-btn { font-family: inherit; font-weight: 700; }
+    .nav-btn.active {
+      background: #ffe29a;
+      color: #71431d;
+      border: 2px solid var(--text);
+      box-shadow: 2px 2px 0 rgba(40, 51, 49, .12);
+    }
+    .pill-btn.active, .type-tab.active {
+      background: var(--accent-soft);
+      color: var(--text);
+      border-color: var(--text);
+      font-weight: 800;
+    }
+    .input, .select {
+      background: var(--surface);
+    }
+    .badge {
+      border: 1px solid var(--text);
+      border-radius: 8px;
+      font-weight: 800;
+    }
+    .calc-box {
+      border: 2px solid var(--text);
+      border-radius: 15px;
+      box-shadow: 2px 3px 0 rgba(40, 51, 49, .1);
+    }
+    .funds-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: auto;
+    }
+    .fund-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .fund-summary-box {
+      padding: 10px 12px;
+      border: 2px solid var(--text);
+      border-radius: 13px;
+      background: var(--surface-2);
+      box-shadow: 2px 3px 0 rgba(40, 51, 49, .1);
+    }
+    .fund-summary-label { color: var(--muted); font-size: 10px; font-weight: 800; }
+    .fund-summary-value { margin-top: 4px; font-size: 16px; font-weight: 850; }
+    .fund-form {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(120px, .8fr) minmax(120px, .8fr) auto auto;
+      align-items: end;
+      gap: 8px;
+      padding: 11px;
+      border: 2px dashed var(--text);
+      border-radius: 14px;
+      background: var(--surface-2);
+    }
+    .fund-form .field { min-width: 0; }
+    .fund-list { display: flex; flex-direction: column; gap: 8px; padding: 2px 3px 4px; }
+    .fund-row {
+      padding: 11px 13px;
+      border: 2px solid var(--text);
+      border-radius: 14px;
+      background: var(--surface);
+      box-shadow: 2px 3px 0 rgba(40, 51, 49, .1);
+    }
+    .fund-row-head, .fund-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .fund-name { font-size: 13px; font-weight: 850; }
+    .fund-balance { margin-top: 4px; font-size: 18px; font-weight: 900; }
+    .fund-target { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .fund-controls { display: flex; flex-wrap: wrap; gap: 5px; justify-content: flex-end; }
+    .fund-track { height: 10px; margin-top: 9px; overflow: hidden; border: 1px solid var(--text); border-radius: 999px; background: var(--surface-2); }
+    .fund-fill { height: 100%; border-radius: inherit; background: var(--in); transition: width .2s ease; }
+    .fund-row-foot { margin-top: 5px; color: var(--muted); font-size: 10px; font-weight: 700; }
+    .fund-empty { padding: 28px 16px; border: 2px dashed var(--border); border-radius: 14px; color: var(--muted); text-align: center; font-size: 12px; }
+    .ledger-mode-note {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border: 2px solid var(--text);
+      border-radius: 9px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-weight: 750;
+    }
+    @media (max-width: 767px) {
+      .funds-card { overflow-y: auto; }
+      .fund-form { grid-template-columns: 1fr 1fr; }
+      .fund-form .field:first-of-type { grid-column: 1 / -1; }
+      .fund-form .btn { width: 100%; }
+      .fund-summary { gap: 5px; }
+      .fund-summary-box { padding: 8px; }
+      .fund-summary-value { font-size: 13px; }
+      .fund-row-head { align-items: flex-start; flex-direction: column; }
+      .fund-controls { justify-content: flex-start; }
+      .bnav-btn { min-width: 0; font-size: 9px; }
+    }
   </style>
 </head>
 <body>
@@ -1437,6 +1612,10 @@
         <button type="button" class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
           <span>Ledger</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="funds" onclick="switchTab('funds')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a4 4 0 0 1 4-4h7a5 5 0 0 1 5 5v2h-2v3H7v-2a4 4 0 0 1-3-4z"/><path d="M15 10h.01M8 7V5m7 0V3m5 7 2-1"/></svg>
+          <span>Funds</span>
         </button>
         <button type="button" class="nav-btn" data-tab="funnel" onclick="switchTab('funnel')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
@@ -1557,10 +1736,7 @@
         <!-- VIEW 2: LEDGER (DEBIT / CREDIT) -->
         <section id="view-ledger" class="view">
           <div class="ledger-top">
-            <div class="pill-group">
-              <button type="button" class="pill-btn active" id="modeAccBtn" onclick="setLedgerMode('accounting')">Accounting (Dr=In)</button>
-              <button type="button" class="pill-btn" id="modeBankBtn" onclick="setLedgerMode('bank')">Bank (Cr=In)</button>
-            </div>
+            <span class="card-sub ledger-mode-note">Accounting view · Dr = money in</span>
             <div id="activeWalletChipWrap"></div>
           </div>
 
@@ -1573,6 +1749,7 @@
               <option value="transfer">Transfer</option>
             </select>
             <select id="fCategory" class="select" onchange="resetLedgerPageAndRender()"></select>
+            <input id="fSearch" class="input" type="search" placeholder="Search description" oninput="resetLedgerPageAndRender()" aria-label="Search ledger entries">
           </div>
 
           <div class="ledger-totals">
@@ -1685,14 +1862,33 @@
               </div>
             </div>
 
-            <div style="display:flex;gap:8px;justify-content:flex-end">
-              <button type="button" class="btn" onclick="setCalcPreset('')">Clear</button>
-              <button type="button" class="btn btn-in" onclick="logFbmCalcAsIncome()">Log as Income</button>
-            </div>
           </div>
         </section>
 
-        <!-- VIEW 4: SETTINGS -->
+        <!-- VIEW 4: CUSTOM FUNDS -->
+        <section id="view-funds" class="view">
+          <div class="card funds-card">
+            <div class="card-header">
+              <div><h3 class="card-title">Your Funds</h3><span class="card-sub">Create savings pots for anything you care about.</span></div>
+              <span class="badge badge-in" id="fundCount">0 funds</span>
+            </div>
+            <div class="fund-summary">
+              <div class="fund-summary-box"><div class="fund-summary-label">TOTAL IN FUNDS</div><div class="fund-summary-value tabular" id="fundTotal">₱0.00</div></div>
+              <div class="fund-summary-box"><div class="fund-summary-label">GOAL AMOUNT</div><div class="fund-summary-value tabular" id="fundGoals">₱0.00</div></div>
+              <div class="fund-summary-box"><div class="fund-summary-label">GOAL PROGRESS</div><div class="fund-summary-value tabular" id="fundProgress">0%</div></div>
+            </div>
+            <form id="fundForm" class="fund-form" onsubmit="saveFund(event)">
+              <input id="fundId" type="hidden">
+              <div class="field"><label for="fundName">Fund name</label><input class="input" id="fundName" maxlength="48" placeholder="e.g. Emergency fund" required></div>
+              <div class="field"><label for="fundBalance">Current amount (₱)</label><input class="input tabular" type="number" id="fundBalance" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+              <div class="field"><label for="fundTarget">Goal amount (optional)</label><input class="input tabular" type="number" id="fundTarget" min="0" step="0.01" inputmode="decimal" placeholder="Set a target"></div>
+              <button type="submit" class="btn btn-primary" id="fundSaveBtn">Add Fund</button>
+              <button type="button" class="btn" id="fundCancelBtn" onclick="cancelFundEdit()" hidden>Cancel</button>
+            </form>
+            <div class="fund-list" id="fundList"></div>
+          </div>
+        </section>
+        <!-- VIEW 5: SETTINGS -->
         <section id="view-settings" class="view">
           <div class="sub-tabs">
             <div class="pill-group">
@@ -1746,8 +1942,8 @@
               <div class="card">
                 <h3 class="card-title" style="margin-bottom:8px">Appearance</h3>
                 <div class="pill-group">
-                  <button type="button" class="pill-btn" id="setThemeLight" onclick="setTheme('light')">Light Mode</button>
-                  <button type="button" class="pill-btn" id="setThemeDark" onclick="setTheme('dark')">Dark Mode</button>
+                  <button type="button" class="pill-btn" id="setThemeLight" onclick="setTheme('light')">Sunny Cartoon</button>
+                  <button type="button" class="pill-btn" id="setThemeDark" onclick="setTheme('dark')">Night Cartoon</button>
                 </div>
               </div>
 
@@ -1778,6 +1974,10 @@
         <button type="button" class="bnav-btn" data-tab="ledger" onclick="switchTab('ledger')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2"/></svg>
           <span>Ledger</span>
+        </button>
+        <button type="button" class="bnav-btn" data-tab="funds" onclick="switchTab('funds')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11a4 4 0 0 1 4-4h7a5 5 0 0 1 5 5v2h-2v3H7v-2a4 4 0 0 1-3-4z"/><path d="M15 10h.01M8 7V5m7 0V3m5 7 2-1"/></svg>
+          <span>Funds</span>
         </button>
         <button type="button" class="bnav-btn" data-tab="funnel" onclick="switchTab('funnel')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8L3 4z"/></svg>
@@ -1903,6 +2103,16 @@
     </div>
   </div>
 
+  <div class="modal-overlay" id="fundMoveModal" onclick="if(event.target===this) closeModal('fundMoveModal')">
+    <div class="modal" role="dialog" aria-modal="true" style="max-width:380px">
+      <div class="modal-head"><h2 id="fundMoveTitle">Add to Fund</h2><button type="button" class="btn btn-icon btn-sm" onclick="closeModal('fundMoveModal')">✕</button></div>
+      <form id="fundMoveForm" onsubmit="saveFundMove(event)">
+        <input id="fundMoveId" type="hidden"><input id="fundMoveDirection" type="hidden">
+        <div class="form-grid"><div class="field"><label for="fundMoveAmount" id="fundMoveLabel">Amount (₱)</label><input class="input tabular" type="number" id="fundMoveAmount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></div></div>
+        <div class="modal-foot"><div style="display:flex;gap:8px;margin-left:auto"><button type="button" class="btn" onclick="closeModal('fundMoveModal')">Cancel</button><button type="submit" class="btn btn-primary" id="fundMoveSave">Save</button></div></div>
+      </form>
+    </div>
+  </div>
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1941,6 +2151,8 @@
           incomeCategories: DEFAULT_INCOME_CATS.slice(),
           expenseCategories: DEFAULT_EXPENSE_CATS.slice(),
           transactions: [],
+          budgets: [],
+          funds: [],
           settings: { theme: 'light', ledgerMode: 'accounting', timeframe: 'month' }
         };
       }
@@ -1963,6 +2175,10 @@
           if (!raw) return defaultState();
           var p = JSON.parse(raw);
           if (!p || !Array.isArray(p.accounts) || !Array.isArray(p.transactions)) return defaultState();
+          if (!Array.isArray(p.budgets)) p.budgets = [];
+          if (!Array.isArray(p.funds)) p.funds = [];
+          if (!p.settings || typeof p.settings !== 'object') p.settings = defaultState().settings;
+          p.settings.ledgerMode = 'accounting';
           return p;
         } catch (e) {
           return defaultState();
@@ -2043,11 +2259,12 @@
           btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tab);
         }
 
-        var titles = { overview: 'Portfolio Overview', ledger: 'Debit / Credit Ledger', funnel: 'Funnel Calculator', settings: 'Settings' };
+        var titles = { overview: 'Portfolio Overview', ledger: 'Debit / Credit Ledger', funds: 'Funds', funnel: 'Funnel Calculator', settings: 'Settings' };
         document.getElementById('pageTitle').textContent = titles[tab] || 'PesoLedger';
 
         if (tab === 'overview') renderOverview();
         else if (tab === 'ledger') { populateFilters(); renderLedger(); }
+        else if (tab === 'funds') renderFunds();
         else if (tab === 'funnel') renderFunnel();
         else if (tab === 'settings') renderSettings();
       };
@@ -2064,7 +2281,7 @@
 
       function applyTheme() {
         var t = state.settings.theme === 'dark' ? 'dark' : 'light';
-        var bgHex = t === 'dark' ? '#0b1120' : '#f1f5f9';
+        var bgHex = t === 'dark' ? '#0b1120' : '#fff4d7';
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.style.colorScheme = t;
         document.documentElement.style.backgroundColor = bgHex;
@@ -2076,7 +2293,7 @@
         if (metaStatus) metaStatus.setAttribute('content', t === 'dark' ? 'black' : 'default');
 
         var sb = document.getElementById('sidebarThemeBtn');
-        if (sb) sb.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+        if (sb) sb.textContent = t === 'dark' ? 'Sunny Cartoon' : 'Night Cartoon';
         document.getElementById('setThemeDark')?.classList.toggle('active', t === 'dark');
         document.getElementById('setThemeLight')?.classList.toggle('active', t === 'light');
         if (activeTab === 'overview') drawCashflow();
@@ -2092,17 +2309,10 @@
         window.setTheme(state.settings.theme === 'dark' ? 'light' : 'dark');
       };
 
-      window.setLedgerMode = function (mode) {
-        state.settings.ledgerMode = mode;
-        saveState();
-        syncModeUI();
-        renderLedger();
-      };
-
       function syncModeUI() {
-        var isAcc = state.settings.ledgerMode === 'accounting';
-        document.getElementById('modeAccBtn')?.classList.toggle('active', isAcc);
-        document.getElementById('modeBankBtn')?.classList.toggle('active', !isAcc);
+        state.settings.ledgerMode = 'accounting';
+        var label = document.querySelector('.ledger-mode-note');
+        if (label) label.textContent = 'Accounting view · Dr = money in';
       }
 
       window.setTimeframe = function (tf) {
@@ -2408,6 +2618,7 @@
         var accF = document.getElementById('fAccount').value || 'all';
         var typeF = document.getElementById('fType').value || 'all';
         var catF = document.getElementById('fCategory').value || 'all';
+        var searchF = document.getElementById('fSearch').value.trim().toLowerCase();
         var mode = state.settings.ledgerMode;
 
         var running = accF === 'all'
@@ -2432,6 +2643,11 @@
           if (typeF === 'transfer' && tx.type.indexOf('transfer') !== 0) return;
           var cat = tx.type.indexOf('transfer') === 0 ? 'Transfer' : (tx.category || '');
           if (catF !== 'all' && cat !== catF) return;
+          if (searchF) {
+            var account = getAccount(tx.accountId);
+            var searchable = [tx.description || '', cat, account ? account.name : '', tx.type].join(' ').toLowerCase();
+            if (searchable.indexOf(searchF) === -1) return;
+          }
 
           if (accF === 'all') {
             if (tx.type === 'income') tIn += amt;
@@ -2549,6 +2765,124 @@
         window.setEntryType('income');
         if (a > 0) document.getElementById('eAmount').value = a.toFixed(2);
         window.updateDrCrPill();
+      };
+
+      /* Custom funds */
+      function renderFunds() {
+        if (!Array.isArray(state.funds)) state.funds = [];
+        var funds = state.funds;
+        var total = funds.reduce(function (sum, f) { return sum + Math.max(0, Number(f.balance) || 0); }, 0);
+        var goals = funds.reduce(function (sum, f) { return sum + Math.max(0, Number(f.target) || 0); }, 0);
+        var savedTowardGoals = funds.reduce(function (sum, f) {
+          return sum + ((Number(f.target) || 0) > 0 ? Math.max(0, Number(f.balance) || 0) : 0);
+        }, 0);
+        var progress = goals > 0 ? Math.min(100, savedTowardGoals / goals * 100) : 0;
+        document.getElementById('fundTotal').textContent = fmtPHP(total);
+        document.getElementById('fundGoals').textContent = fmtPHP(goals);
+        document.getElementById('fundProgress').textContent = goals > 0 ? Math.round(progress) + '%' : 'No goals';
+        document.getElementById('fundCount').textContent = funds.length + (funds.length === 1 ? ' fund' : ' funds');
+
+        var list = document.getElementById('fundList');
+        if (!funds.length) {
+          list.innerHTML = '<div class="fund-empty">No funds yet. Add your first custom fund above, like Emergency, Travel, or New Phone.</div>';
+          return;
+        }
+        var colors = ['#10b981', '#f59e0b', '#8b5cf6', '#06b6d4', '#ec4899', '#2563eb'];
+        list.innerHTML = funds.slice().sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); }).map(function (f, i) {
+          var balance = Math.max(0, Number(f.balance) || 0);
+          var target = Math.max(0, Number(f.target) || 0);
+          var pct = target > 0 ? balance / target * 100 : 0;
+          var width = Math.max(0, Math.min(100, pct));
+          var progressHtml = target > 0 ? '<div class="fund-track"><div class="fund-fill" style="width:' + width.toFixed(1) + '%"></div></div><div class="fund-row-foot"><span>' + (balance >= target ? 'Goal reached!' : fmtPHP(target - balance) + ' to go') + '</span><span>' + Math.round(pct) + '%</span></div>' : '';
+          return '<div class="fund-row">' +
+            '<div class="fund-row-head"><div><div class="fund-name"><i class="dot" style="background:' + colors[i % colors.length] + ';margin-right:6px"></i>' + esc(f.name) + '</div>' +
+            '<div class="fund-balance tabular">' + fmtPHP(balance) + '</div>' + (target > 0 ? '<div class="fund-target">Goal: ' + fmtPHP(target) + '</div>' : '') + '</div>' +
+            '<div class="fund-controls"><button type="button" class="btn btn-sm btn-in" onclick="openFundMove(\'' + esc(f.id) + '\',\'add\')">+ Add</button>' +
+            '<button type="button" class="btn btn-sm" onclick="openFundMove(\'' + esc(f.id) + '\',\'withdraw\')">Withdraw</button>' +
+            '<button type="button" class="btn btn-sm" onclick="editFund(\'' + esc(f.id) + '\')">Edit</button>' +
+            '<button type="button" class="btn btn-sm btn-danger" onclick="deleteFund(\'' + esc(f.id) + '\')">Remove</button></div></div>' + progressHtml +
+            '</div>';
+        }).join('');
+      }
+
+      window.saveFund = function (event) {
+        event.preventDefault();
+        if (!Array.isArray(state.funds)) state.funds = [];
+        var id = document.getElementById('fundId').value;
+        var name = document.getElementById('fundName').value.trim();
+        var balance = Number(document.getElementById('fundBalance').value || 0);
+        var target = Number(document.getElementById('fundTarget').value || 0);
+        if (!name || !Number.isFinite(balance) || balance < 0 || !Number.isFinite(target) || target < 0) {
+          showToast('Enter a fund name and valid amounts.');
+          return;
+        }
+        var duplicate = state.funds.some(function (f) { return f.id !== id && String(f.name || '').trim().toLowerCase() === name.toLowerCase(); });
+        if (duplicate) { showToast('A fund with that name already exists.'); return; }
+        var item = state.funds.find(function (f) { return f.id === id; });
+        if (item) {
+          item.name = name; item.balance = balance; item.target = target;
+        } else {
+          state.funds.push({ id: uid('fund'), name: name, balance: balance, target: target });
+        }
+        window.cancelFundEdit();
+        saveState(); renderFunds(); showToast(item ? 'Fund updated.' : 'Fund added.');
+      };
+
+      window.editFund = function (id) {
+        var item = state.funds.find(function (f) { return f.id === id; });
+        if (!item) return;
+        document.getElementById('fundId').value = item.id;
+        document.getElementById('fundName').value = item.name || '';
+        document.getElementById('fundBalance').value = Number(item.balance) || 0;
+        document.getElementById('fundTarget').value = Number(item.target) || '';
+        document.getElementById('fundSaveBtn').textContent = 'Save Changes';
+        document.getElementById('fundCancelBtn').hidden = false;
+        document.getElementById('fundName').focus();
+      };
+
+      window.cancelFundEdit = function () {
+        document.getElementById('fundForm').reset();
+        document.getElementById('fundId').value = '';
+        document.getElementById('fundSaveBtn').textContent = 'Add Fund';
+        document.getElementById('fundCancelBtn').hidden = true;
+      };
+
+      window.openFundMove = function (id, direction) {
+        var item = state.funds.find(function (f) { return f.id === id; });
+        if (!item) return;
+        var adding = direction === 'add';
+        document.getElementById('fundMoveForm').reset();
+        document.getElementById('fundMoveId').value = id;
+        document.getElementById('fundMoveDirection').value = adding ? 'add' : 'withdraw';
+        document.getElementById('fundMoveTitle').textContent = (adding ? 'Add to ' : 'Withdraw from ') + item.name;
+        document.getElementById('fundMoveLabel').textContent = (adding ? 'Amount to add (₱)' : 'Amount to withdraw (₱)');
+        document.getElementById('fundMoveSave').textContent = adding ? 'Add Amount' : 'Withdraw';
+        document.getElementById('fundMoveModal').classList.add('open');
+        document.getElementById('fundMoveAmount').focus();
+      };
+
+      window.saveFundMove = function (event) {
+        event.preventDefault();
+        var id = document.getElementById('fundMoveId').value;
+        var direction = document.getElementById('fundMoveDirection').value;
+        var amount = Number(document.getElementById('fundMoveAmount').value);
+        var item = state.funds.find(function (f) { return f.id === id; });
+        if (!item || !Number.isFinite(amount) || amount <= 0) { showToast('Enter an amount above zero.'); return; }
+        var balance = Number(item.balance) || 0;
+        if (direction === 'withdraw' && amount > balance) { showToast('That is more than this fund contains.'); return; }
+        item.balance = Math.round((balance + (direction === 'add' ? amount : -amount)) * 100) / 100;
+        closeModal('fundMoveModal');
+        saveState(); renderFunds(); showToast(direction === 'add' ? 'Amount added to fund.' : 'Withdrawal saved.');
+      };
+
+      window.deleteFund = function (id) {
+        var item = state.funds.find(function (f) { return f.id === id; });
+        if (!item) return;
+        openConfirm('Remove Fund', 'Remove “' + item.name + '” and its saved balance?', function () {
+          state.funds = state.funds.filter(function (f) { return f.id !== id; });
+          if (document.getElementById('fundId').value === id) window.cancelFundEdit();
+          saveState(); renderFunds(); showToast('Fund removed.');
+        });
       };
 
       /* Render Settings */
@@ -2809,7 +3143,12 @@
           try {
             var p = JSON.parse(r.result);
             if (p && Array.isArray(p.accounts) && Array.isArray(p.transactions)) {
-              state = p; saveState(); applyTheme(); refreshAll(); showToast('Backup restored.');
+              state = p;
+              if (!state.settings || typeof state.settings !== 'object') state.settings = defaultState().settings;
+              state.settings.ledgerMode = 'accounting';
+              if (!Array.isArray(state.budgets)) state.budgets = [];
+              if (!Array.isArray(state.funds)) state.funds = [];
+              saveState(); applyTheme(); refreshAll(); showToast('Backup restored.');
             } else showToast('Invalid JSON file.');
           } catch (e) { showToast('Could not read JSON.'); }
         };
@@ -2848,6 +3187,7 @@
         populateFilters();
         if (activeTab === 'overview') renderOverview();
         else if (activeTab === 'ledger') renderLedger();
+        else if (activeTab === 'funds') renderFunds();
         else if (activeTab === 'funnel') renderFunnel();
         else if (activeTab === 'settings') renderSettings();
       }
@@ -2879,7 +3219,7 @@
         });
       }
 
-      /* Offline apple-touch-icon (canvas PNG) & real ./sw.js registration (NO Blob manifest) */
+      /* Generate an iPhone home-screen icon locally; the app itself is self-contained. */
       function setupOfflinePWA() {
         try {
           if (!document.querySelector('link[rel="apple-touch-icon"]')) {
@@ -2905,13 +3245,6 @@
           }
         } catch (e) {}
 
-        try {
-          if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-            window.addEventListener('load', function () {
-              navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
-            });
-          }
-        } catch (e) {}
       }
 
       window.closeModal = closeModal;
@@ -2923,7 +3256,6 @@
         populateFilters();
         renderOverview();
         setupOfflinePWA();
-
         try {
           if (typeof ResizeObserver !== 'undefined') {
             var box = document.getElementById('cashflowBox');
