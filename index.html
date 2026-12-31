@@ -709,9 +709,17 @@
       display: grid;
       grid-template-columns: 1.4fr 1fr;
       gap: 10px;
-      flex: 1 1 0;
-      min-height: 116px;
-      overflow: hidden;
+      flex: 0 0 auto;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    #view-overview { overflow-x: hidden; overflow-y: auto; }
+    .cashflow-card { --cashflow-plot-height: 180px; }
+    .cashflow-card .chart-box {
+      flex: 0 0 var(--cashflow-plot-height);
+      height: var(--cashflow-plot-height);
+      min-height: var(--cashflow-plot-height);
     }
 
     .chart-card {
@@ -745,9 +753,9 @@
     }
 
     .donut-wrap {
-      flex: 0 0 96px;
-      width: 96px;
-      height: 96px;
+      flex: 0 0 112px;
+      width: 112px;
+      height: 112px;
       position: relative;
       overflow: hidden;
     }
@@ -1381,24 +1389,25 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        flex: 1 1 0;
+        flex: 0 0 auto;
         min-height: 0;
-        overflow: hidden;
+        overflow: visible;
       }
       .cashflow-card {
-        flex: 1 1 0;
-        min-height: 76px;
+        --cashflow-plot-height: 128px;
+        flex: 0 0 auto;
+        min-height: 0;
         padding: 7px 10px;
       }
       .donut-card {
-        flex: 0 0 86px;
-        height: 86px;
-        padding: 6px 10px;
+        flex: 0 0 132px;
+        height: 132px;
+        padding: 7px 10px;
       }
       .donut-wrap {
-        flex: 0 0 64px;
-        width: 64px;
-        height: 64px;
+        flex: 0 0 92px;
+        width: 92px;
+        height: 92px;
       }
       .donut-center-lbl { font-size: 7px; }
       .donut-center-val { font-size: 9px; }
@@ -2458,6 +2467,7 @@
         var st = getComputedStyle(document.documentElement);
         var grid = st.getPropertyValue('--chart-grid').trim();
         var muted = st.getPropertyValue('--muted').trim();
+        var axisColor = st.getPropertyValue('--text').trim() || muted;
 
         var startMs = getTfStart(state.settings.timeframe);
         var sorted = state.transactions.slice().sort(function (a, b) { return new Date(a.date) - new Date(b.date); });
@@ -2478,29 +2488,36 @@
         });
 
         var pts = Object.keys(byDay).sort().map(function (k) { return byDay[k]; }).slice(-10);
+        var padL = 44, padR = 10, padT = 8, padB = 16;
+        var pw = Math.max(10, w - padL - padR);
+        var ph = Math.max(10, h - padT - padB);
+        var zeroY = padT + ph / 2;
         if (!pts.length) {
           ctx.strokeStyle = grid;
           ctx.setLineDash([4, 4]);
-          for (var g = 1; g <= 3; g++) {
+          for (var g = 1; g <= 3; g += 2) {
             var gy = Math.round((h * g) / 4);
-            ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
           }
           ctx.setLineDash([]);
+          ctx.strokeStyle = axisColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(padL, zeroY); ctx.lineTo(w - padR, zeroY); ctx.stroke();
           ctx.fillStyle = muted;
+          ctx.font = '9px -apple-system, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText('₱0', padL - 5, zeroY + 3);
           ctx.font = '11px -apple-system, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('No cash flow data in this period', w / 2, h / 2 + 4);
+          ctx.fillText('No cash flow data in this period', padL + pw / 2, zeroY - 8);
           ctx.restore();
           return;
         }
 
-        var padL = 44, padR = 10, padT = 8, padB = 16;
-        var pw = Math.max(10, w - padL - padR);
-        var ph = Math.max(10, h - padT - padB);
-        var maxV = 0, minV = 0;
-        pts.forEach(function (p) { maxV = Math.max(maxV, p.in, p.out, p.bal); minV = Math.min(minV, p.bal, 0); });
-        if (maxV === minV) maxV = minV + 1000;
-        var range = maxV - minV;
+        var maxAbs = 0;
+        pts.forEach(function (p) { maxAbs = Math.max(maxAbs, p.in, p.out, Math.abs(p.bal)); });
+        if (!maxAbs) maxAbs = 1000;
+        var minV = -maxAbs, range = maxAbs * 2;
         var clampY = function (v) {
           var y = padT + ph - ((v - minV) / range) * ph;
           return Math.max(padT, Math.min(padT + ph, y));
@@ -2527,7 +2544,7 @@
         pts.forEach(function (p, idx) {
           var cx = padL + slot * idx + slot / 2;
           p._cx = cx;
-          var iy = clampY(p.in), oy = clampY(p.out);
+          var iy = clampY(p.in), oy = clampY(-p.out);
           var it = Math.min(iy, z), ib = Math.max(iy, z);
           var ot = Math.min(oy, z), ob = Math.max(oy, z);
           ctx.fillStyle = '#10b981';
@@ -2539,6 +2556,13 @@
           ctx.fillText(p.label, cx, h - 4);
         });
 
+        ctx.strokeStyle = axisColor;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, zeroY);
+        ctx.lineTo(w - padR, zeroY);
+        ctx.stroke();
+
         ctx.strokeStyle = '#2563eb';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -2548,6 +2572,12 @@
           else ctx.lineTo(p._cx, by);
         });
         ctx.stroke();
+        if (pts.length === 1) {
+          ctx.fillStyle = '#2563eb';
+          ctx.beginPath();
+          ctx.arc(pts[0]._cx, clampY(pts[0].bal), 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -2663,6 +2693,7 @@
           else { if (isIn) cr = amt; else dr = amt; }
           rows.push({ tx: tx, dr: dr, cr: cr, balance: running, cat: cat, isIn: isIn, side: dr > 0 ? 'Dr' : 'Cr' });
         });
+        rows.reverse();
         return { rows: rows, totalIn: tIn, totalOut: tOut, net: tIn - tOut };
       }
 
