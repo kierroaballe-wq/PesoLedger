@@ -743,6 +743,23 @@
       height: 100%;
     }
 
+    .cashflow-tip {
+      position: absolute;
+      z-index: 2;
+      pointer-events: none;
+      padding: 5px 8px;
+      border: 1px solid var(--text);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 2px 2px 0 rgba(40, 51, 49, .14);
+      font-size: 10px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .cashflow-tip strong, .cashflow-tip span { display: block; }
+    .cashflow-tip span { color: var(--muted); }
+
     .donut-row {
       flex: 1;
       min-height: 0;
@@ -1712,7 +1729,10 @@
                 <span class="card-sub">In · Out · Trend</span>
               </div>
               <div class="chart-box" id="cashflowBox">
-                <canvas id="cashflowCanvas"></canvas>
+                <canvas id="cashflowCanvas" tabindex="0" aria-label="Cash flow and running balance. Use the arrow keys to review balances."></canvas>
+                <div class="cashflow-tip" id="cashflowTip" hidden>
+                  <strong id="cashflowTipBalance"></strong><span id="cashflowTipDate"></span>
+                </div>
               </div>
             </div>
 
@@ -1969,6 +1989,7 @@
                   <button type="button" class="btn btn-in" onclick="loadSampleData()">Load Sample Data</button>
                   <button type="button" class="btn btn-danger" onclick="askResetAllData()">Reset All Data</button>
                 </div>
+                <span class="card-sub" id="offlineStatus" style="display:block;white-space:normal;margin-top:10px" role="status">Offline setup has not started.</span>
               </div>
             </div>
           </div>
@@ -2178,6 +2199,8 @@
       var setAccPage = 0;
       var setCatPage = 0;
       var totalPeriodIncome = 0;
+      var cashflowPoints = [];
+      var cashflowSelected = -1;
 
       function loadState() {
         try {
@@ -2442,6 +2465,72 @@
         renderLedger();
       };
 
+      function cashflowTickStep(value) {
+        var magnitude = Math.pow(10, Math.floor(Math.log10(value)));
+        var fraction = value / magnitude;
+        var rounded = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10;
+        return Math.max(0.01, rounded * magnitude);
+      }
+
+      function cashflowTickLabel(value) {
+        if (value === 0) return '₱0';
+        var amount = Math.abs(value), divisor = 1, suffix = '';
+        if (amount >= 1000000000) { divisor = 1000000000; suffix = 'b'; }
+        else if (amount >= 1000000) { divisor = 1000000; suffix = 'm'; }
+        else if (amount >= 1000) { divisor = 1000; suffix = 'k'; }
+        var label = (amount / divisor).toLocaleString('en-PH', { maximumFractionDigits: 3 });
+        return (value < 0 ? '−' : '') + '₱' + label + suffix;
+      }
+
+      function hideCashflowTip() {
+        var tip = document.getElementById('cashflowTip');
+        if (tip) tip.hidden = true;
+        cashflowSelected = -1;
+      }
+
+      function showCashflowTip(index) {
+        var point = cashflowPoints[index];
+        var tip = document.getElementById('cashflowTip');
+        var box = document.getElementById('cashflowBox');
+        if (!point || !tip || !box) return;
+        cashflowSelected = index;
+        document.getElementById('cashflowTipBalance').textContent = fmtPHP(point.balance);
+        document.getElementById('cashflowTipDate').textContent = fmtDate(point.date + 'T12:00:00');
+        tip.hidden = false;
+        var left = Math.max(0, Math.min(box.clientWidth - tip.offsetWidth, point.x - tip.offsetWidth / 2));
+        var top = point.y - tip.offsetHeight - 8;
+        if (top < 0) top = point.y + 8;
+        tip.style.left = left + 'px';
+        tip.style.top = Math.max(0, Math.min(box.clientHeight - tip.offsetHeight, top)) + 'px';
+      }
+
+      function setupCashflowInteraction() {
+        var canvas = document.getElementById('cashflowCanvas');
+        var box = document.getElementById('cashflowBox');
+        if (!canvas || !box) return;
+        function selectNearest(event) {
+          if (!cashflowPoints.length) return;
+          var x = event.clientX - canvas.getBoundingClientRect().left;
+          var nearest = 0;
+          for (var i = 1; i < cashflowPoints.length; i++) {
+            if (Math.abs(cashflowPoints[i].x - x) < Math.abs(cashflowPoints[nearest].x - x)) nearest = i;
+          }
+          showCashflowTip(nearest);
+        }
+        canvas.addEventListener('pointermove', function (event) { if (event.pointerType !== 'touch') selectNearest(event); });
+        canvas.addEventListener('pointerdown', selectNearest);
+        canvas.addEventListener('pointerleave', function (event) { if (event.pointerType !== 'touch') hideCashflowTip(); });
+        canvas.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') { hideCashflowTip(); return; }
+          if (!cashflowPoints.length || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+          event.preventDefault();
+          var next = cashflowSelected < 0 ? 0 : cashflowSelected + (event.key === 'ArrowRight' ? 1 : -1);
+          showCashflowTip(Math.max(0, Math.min(cashflowPoints.length - 1, next)));
+        });
+        canvas.addEventListener('blur', hideCashflowTip);
+        document.addEventListener('pointerdown', function (event) { if (!box.contains(event.target)) hideCashflowTip(); });
+      }
+
       /* Strictly clipped Cash Flow Canvas Chart */
       function drawCashflow() {
         var canvas = document.getElementById('cashflowCanvas');
@@ -2452,6 +2541,8 @@
         var w = Math.floor(box.clientWidth);
         var h = Math.floor(box.clientHeight);
         if (w <= 0 || h <= 0) return;
+        cashflowPoints = [];
+        hideCashflowTip();
 
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -2480,7 +2571,7 @@
           else if (tx.type === 'expense') bal -= amt;
           if (new Date(tx.date).getTime() >= startMs) {
             var k = String(tx.date).slice(0, 10);
-            if (!byDay[k]) byDay[k] = { label: k.slice(5), in: 0, out: 0, bal: bal };
+            if (!byDay[k]) byDay[k] = { date: k, label: k.slice(5), in: 0, out: 0, bal: bal };
             if (tx.type === 'income') byDay[k].in += amt;
             if (tx.type === 'expense') byDay[k].out += amt;
             byDay[k].bal = bal;
@@ -2488,7 +2579,7 @@
         });
 
         var pts = Object.keys(byDay).sort().map(function (k) { return byDay[k]; }).slice(-10);
-        var padL = 44, padR = 10, padT = 8, padB = 16;
+        var padL = 52, padR = 10, padT = 8, padB = 16;
         var pw = Math.max(10, w - padL - padR);
         var ph = Math.max(10, h - padT - padB);
         var zeroY = padT + ph / 2;
@@ -2517,7 +2608,9 @@
         var maxAbs = 0;
         pts.forEach(function (p) { maxAbs = Math.max(maxAbs, p.in, p.out, Math.abs(p.bal)); });
         if (!maxAbs) maxAbs = 1000;
-        var minV = -maxAbs, range = maxAbs * 2;
+        var halfTicks = h < 150 ? 2 : 3;
+        var tickStep = cashflowTickStep(maxAbs / halfTicks);
+        var minV = -tickStep * halfTicks, range = tickStep * halfTicks * 2;
         var clampY = function (v) {
           var y = padT + ph - ((v - minV) / range) * ph;
           return Math.max(padT, Math.min(padT + ph, y));
@@ -2528,12 +2621,11 @@
         ctx.font = '9px -apple-system, sans-serif';
         ctx.textAlign = 'right';
         ctx.setLineDash([3, 3]);
-        for (var i = 0; i <= 2; i++) {
-          var v = minV + (range * i) / 2;
+        for (var i = -halfTicks; i <= halfTicks; i++) {
+          var v = i * tickStep;
           var y = clampY(v);
           ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-          var lbl = Math.abs(v) >= 1000 ? '₱' + (v / 1000).toFixed(1) + 'k' : '₱' + v.toFixed(0);
-          ctx.fillText(lbl, padL - 5, y + 3);
+          ctx.fillText(cashflowTickLabel(v), padL - 5, y + 3);
         }
         ctx.setLineDash([]);
 
@@ -2544,6 +2636,7 @@
         pts.forEach(function (p, idx) {
           var cx = padL + slot * idx + slot / 2;
           p._cx = cx;
+          cashflowPoints.push({ x: cx, y: clampY(p.bal), balance: p.bal, date: p.date });
           var iy = clampY(p.in), oy = clampY(-p.out);
           var it = Math.min(iy, z), ib = Math.max(iy, z);
           var ot = Math.min(oy, z), ob = Math.max(oy, z);
@@ -2572,12 +2665,12 @@
           else ctx.lineTo(p._cx, by);
         });
         ctx.stroke();
-        if (pts.length === 1) {
+        cashflowPoints.forEach(function (point) {
           ctx.fillStyle = '#2563eb';
           ctx.beginPath();
-          ctx.arc(pts[0]._cx, clampY(pts[0].bal), 3, 0, Math.PI * 2);
+          ctx.arc(point.x, point.y, 3, 0, Math.PI * 2);
           ctx.fill();
-        }
+        });
         ctx.restore();
       }
 
@@ -3277,10 +3370,29 @@
           }
         } catch (e) {}
 
-        /* Offline caching works when hosted securely (for example, on GitHub Pages). */
-        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-          navigator.serviceWorker.register('./service-worker.js').catch(function () {});
+        var status = document.getElementById('offlineStatus');
+        function setOfflineStatus(message) { if (status) status.textContent = message; }
+        if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          setOfflineStatus('Open the hosted HTTPS page while online to set up offline use.');
+          return;
         }
+        setOfflineStatus('Preparing the offline copy…');
+        navigator.serviceWorker.register('./service-worker.js').then(function (registration) {
+          var installing = registration.installing;
+          if (installing) installing.addEventListener('statechange', function () {
+            if (installing.state === 'redundant' && !registration.active) {
+              setOfflineStatus('Offline setup failed. Connect to the internet and reopen the page.');
+            }
+          });
+          return navigator.serviceWorker.ready;
+        }).then(function () {
+          var shell = new URL('pesoledger-portfolio-debit-credit-tracker.html', location.href).href;
+          return caches.match(shell);
+        }).then(function (saved) {
+          setOfflineStatus(saved ? 'Offline copy is ready on this device.' : 'Offline setup is incomplete. Reopen the page while online.');
+        }).catch(function () {
+          setOfflineStatus('Offline setup failed. Connect to the internet and reopen the page.');
+        });
 
       }
 
@@ -3291,6 +3403,7 @@
         applyTheme();
         syncModeUI();
         populateFilters();
+        setupCashflowInteraction();
         renderOverview();
         setupOfflinePWA();
         try {
